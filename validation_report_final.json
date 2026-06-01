@@ -1,0 +1,364 @@
+[
+  {
+    "scene": "swap",
+    "simulated_seconds": 106.6,
+    "wall_seconds": 2.76,
+    "tasks_total": 3,
+    "tasks_completed": 3,
+    "task_status": {
+      "completed": 3
+    },
+    "orders_sent": 3,
+    "order_rejections": 0,
+    "collision_ticks": 0,
+    "collision_pairs": {},
+    "stagnant_agvs": [],
+    "avg_wait_seconds_per_agv": 8.4,
+    "status_sample_counts": {
+      "idle": 1071,
+      "working": 531
+    },
+    "warnings_errors": [],
+    "diagnostics": {
+      "traffic": {
+        "traffic_limited": 0,
+        "traffic_limited_reasons": {},
+        "last_traffic_summary": {
+          "zone_count": 6,
+          "top_congested": [
+            {
+              "zone": "buffer_parking:V1764229449027159",
+              "type": "buffer_parking",
+              "capacity": 1,
+              "active": 1,
+              "waiting": 0,
+              "targets": 1,
+              "score": 1.6
+            },
+            {
+              "zone": "buffer_parking:V1764229409293257",
+              "type": "buffer_parking",
+              "capacity": 1,
+              "active": 0,
+              "waiting": 0,
+              "targets": 1,
+              "score": 0.6
+            }
+          ],
+          "limited_reasons": {}
+        }
+      },
+      "planner": {
+        "batch_triggers": 0,
+        "batch_success": 0,
+        "batch_failed": 0,
+        "batch_sizes": [],
+        "batch_failure_reasons": {},
+        "hotspot_triggers": 0,
+        "hotspot_success": 0,
+        "hotspot_failed": 0,
+        "hotspot_batches": []
+      }
+    }
+  },
+  {
+    "scene": "string",
+    "simulated_seconds": 145.6,
+    "wall_seconds": 3.76,
+    "tasks_total": 3,
+    "tasks_completed": 3,
+    "task_status": {
+      "completed": 3
+    },
+    "orders_sent": 7,
+    "order_rejections": 0,
+    "collision_ticks": 0,
+    "collision_pairs": {},
+    "stagnant_agvs": [],
+    "avg_wait_seconds_per_agv": 18.93,
+    "status_sample_counts": {
+      "idle": 1511,
+      "working": 676
+    },
+    "warnings_errors": [],
+    "diagnostics": {
+      "traffic": {
+        "traffic_limited": 0,
+        "traffic_limited_reasons": {},
+        "last_traffic_summary": {
+          "zone_count": 8,
+          "top_congested": [
+            {
+              "zone": "buffer_parking:V1764246285479713",
+              "type": "buffer_parking",
+              "capacity": 1,
+              "active": 1,
+              "waiting": 0,
+              "targets": 1,
+              "score": 1.6
+            },
+            {
+              "zone": "buffer_parking:V176424635728499",
+              "type": "buffer_parking",
+              "capacity": 1,
+              "active": 0,
+              "waiting": 0,
+              "targets": 1,
+              "score": 0.6
+            }
+          ],
+          "limited_reasons": {}
+        }
+      },
+      "planner": {
+        "batch_triggers": 0,
+        "batch_success": 0,
+        "batch_failed": 0,
+        "batch_sizes": [],
+        "batch_failure_reasons": {},
+        "hotspot_triggers": 0,
+        "hotspot_success": 0,
+        "hotspot_failed": 0,
+        "hotspot_batches": []
+      }
+    }
+  },
+  {
+    "scene": "revert",
+    "simulated_seconds": 82.6,
+    "wall_seconds": 3.51,
+    "tasks_total": 3,
+    "tasks_completed": 3,
+    "task_status": {
+      "completed": 3
+    },
+    "orders_sent": 16,
+    "order_rejections": 0,
+    "collision_ticks": 0,
+    "collision_pairs": {},
+    "stagnant_agvs": [],
+    "avg_wait_seconds_per_agv": 41.27,
+    "status_sample_counts": {
+      "idle": 288,
+      "working": 954
+    },
+    "warnings_errors": [],
+    "diagnostics": {
+      "traffic": {
+        "traffic_limited": 0,
+        "traffic_limited_reasons": {},
+        "last_traffic_summary": {
+          "zone_count": 7,
+          "top_congested": [
+            {
+              "zone": "narrow_resource:0:7:4",
+              "type": "narrow_resource",
+              "capacity": 2,
+              "active": 2,
+              "waiting": 0,
+              "targets": 2,
+              "score": 1.6
+            },
+            {
+              "zone": "narrow_resource:0:6:4",
+              "type": "narrow_resource",
+              "capacity": 2,
+              "active": 0,
+              "waiting": 0,
+              "targets": 2,
+              "score": 0.6
+            }
+          ],
+          "limited_reasons": {}
+        }
+      },
+      "planner": {}
+    }
+  },
+  {
+    "scene": "lixun",
+    "simulated_seconds": 600.2,
+    "wall_seconds": 26.52,
+    "tasks_total": 999,
+    "tasks_completed": 14,
+    "task_status": {
+      "pending": 806,
+      "submitted": 159,
+      "completed": 14,
+      "moving_to_dropoff": 16,
+      "moving_to_pickup": 4
+    },
+    "orders_sent": 184,
+    "order_rejections": 0,
+    "collision_ticks": 0,
+    "collision_pairs": {},
+    "stagnant_agvs": [
+      "agv003-f2b43",
+      "agv004-d6371",
+      "agv007-64fb4",
+      "agv010-f590d",
+      "agv011-78312",
+      "agv012-8f7b3",
+      "agv016-6d3b5",
+      "agv017-7b118",
+      "agv018-689ad",
+      "agv019-faf17",
+      "agv020-8630f",
+      "agv021-a912d",
+      "agv023-9a73a",
+      "agv024-a5959",
+      "agv025-b9450",
+      "agv026-1768f",
+      "agv027-6671b",
+      "agv028-de44d",
+      "agv029-48014"
+    ],
+    "avg_wait_seconds_per_agv": 249.18,
+    "status_sample_counts": {
+      "idle": 49382,
+      "working": 49651
+    },
+    "warnings_errors": [],
+    "diagnostics": {
+      "traffic": {
+        "traffic_limited": 0,
+        "traffic_limited_reasons": {},
+        "last_traffic_summary": {
+          "zone_count": 242,
+          "top_congested": [
+            {
+              "zone": "narrow_resource:1:15:7",
+              "type": "narrow_resource",
+              "capacity": 4,
+              "active": 2,
+              "waiting": 1,
+              "targets": 22,
+              "score": 4.05
+            },
+            {
+              "zone": "intersection:1:15:3",
+              "type": "intersection",
+              "capacity": 4,
+              "active": 1,
+              "waiting": 0,
+              "targets": 21,
+              "score": 3.4
+            },
+            {
+              "zone": "buffer_parking:V1765600092171455",
+              "type": "buffer_parking",
+              "capacity": 1,
+              "active": 1,
+              "waiting": 1,
+              "targets": 2,
+              "score": 3.2
+            },
+            {
+              "zone": "narrow_resource:1:11:2",
+              "type": "narrow_resource",
+              "capacity": 2,
+              "active": 0,
+              "waiting": 0,
+              "targets": 9,
+              "score": 2.7
+            },
+            {
+              "zone": "intersection:1:10:2",
+              "type": "intersection",
+              "capacity": 2,
+              "active": 0,
+              "waiting": 0,
+              "targets": 9,
+              "score": 2.7
+            },
+            {
+              "zone": "buffer_parking:V1772784106476507",
+              "type": "buffer_parking",
+              "capacity": 1,
+              "active": 1,
+              "waiting": 1,
+              "targets": 1,
+              "score": 2.6
+            },
+            {
+              "zone": "buffer_parking:V1773293898989263",
+              "type": "buffer_parking",
+              "capacity": 1,
+              "active": 0,
+              "waiting": 0,
+              "targets": 4,
+              "score": 2.4
+            },
+            {
+              "zone": "buffer_parking:V1765600862159672",
+              "type": "buffer_parking",
+              "capacity": 1,
+              "active": 0,
+              "waiting": 0,
+              "targets": 4,
+              "score": 2.4
+            },
+            {
+              "zone": "intersection:1:14:2",
+              "type": "intersection",
+              "capacity": 2,
+              "active": 0,
+              "waiting": 0,
+              "targets": 8,
+              "score": 2.4
+            },
+            {
+              "zone": "narrow_resource:1:15:4",
+              "type": "narrow_resource",
+              "capacity": 3,
+              "active": 1,
+              "waiting": 0,
+              "targets": 10,
+              "score": 2.33
+            },
+            {
+              "zone": "intersection:1:16:6",
+              "type": "intersection",
+              "capacity": 3,
+              "active": 1,
+              "waiting": 1,
+              "targets": 8,
+              "score": 2.27
+            },
+            {
+              "zone": "buffer_parking:V1773293931381374",
+              "type": "buffer_parking",
+              "capacity": 1,
+              "active": 1,
+              "waiting": 0,
+              "targets": 2,
+              "score": 2.2
+            }
+          ],
+          "limited_reasons": {
+            "narrow_resource:narrow_resource:1:15:7 load=12.4/cap=4": 615
+          }
+        }
+      },
+      "planner": {
+        "batch_triggers": 5,
+        "batch_success": 18,
+        "batch_failed": 4,
+        "batch_sizes": [
+          4,
+          4,
+          5,
+          5,
+          4
+        ],
+        "batch_failure_reasons": {
+          "reserved start wait": 4
+        },
+        "hotspot_triggers": 0,
+        "hotspot_success": 0,
+        "hotspot_failed": 0,
+        "hotspot_batches": []
+      }
+    }
+  }
+]

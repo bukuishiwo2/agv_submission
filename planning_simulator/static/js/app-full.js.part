@@ -1,0 +1,103 @@
+
+        // Action Config UI Logic
+        function setupActionConfigUI() {
+            const btn = document.getElementById('actionConfigBtn');
+            const modal = document.getElementById('actionConfigModal');
+            const confirmBtn = document.getElementById('confirmActionConfigBtn');
+            const listContainer = document.getElementById('actionConfigList');
+
+            if (!btn || !modal) return;
+
+            btn.addEventListener('click', () => {
+                renderActionConfigList();
+                modal.style.display = 'block';
+            });
+
+            confirmBtn.addEventListener('click', () => {
+                saveActionConfigs();
+                modal.style.display = 'none';
+            });
+
+            function renderActionConfigList() {
+                listContainer.innerHTML = '';
+                
+                const actions = Object.keys(actionConfigs);
+                if (actions.length === 0) {
+                    listContainer.innerHTML = '<div style="text-align:center; color:#888;">暂无动作配置</div>';
+                    return;
+                }
+
+                actions.forEach(action => {
+                    const config = actionConfigs[action];
+                    const row = document.createElement('div');
+                    row.className = 'config-row';
+                    row.style.cssText = 'display: flex; align-items: center; padding: 5px; border-bottom: 1px solid #eee; margin-bottom: 5px;';
+                    
+                    const nameCol = document.createElement('div');
+                    nameCol.style.flex = '1';
+                    nameCol.textContent = action;
+                    
+                    const typeCol = document.createElement('div');
+                    typeCol.style.flex = '1';
+                    const typeSelect = document.createElement('select');
+                    typeSelect.innerHTML = `
+                        <option value="fixed" ${config.type === 'fixed' ? 'selected' : ''}>固定时间</option>
+                        <option value="random" ${config.type === 'random' ? 'selected' : ''}>随机时间</option>
+                    `;
+                    
+                    const paramsCol = document.createElement('div');
+                    paramsCol.style.flex = '2';
+                    renderParams(paramsCol, config.type, config);
+                    
+                    typeSelect.onchange = () => renderParams(paramsCol, typeSelect.value, config);
+                    typeCol.appendChild(typeSelect);
+
+                    row.appendChild(nameCol);
+                    row.appendChild(typeCol);
+                    row.appendChild(paramsCol);
+                    listContainer.appendChild(row);
+                    
+                    // Store references for saving
+                    row.dataset.action = action;
+                });
+            }
+            
+            function renderParams(container, type, currentConfig) {
+                container.innerHTML = '';
+                if (type === 'fixed') {
+                    const val = (currentConfig.type === 'fixed' && currentConfig.value !== undefined) ? currentConfig.value : 5;
+                    container.innerHTML = `
+                        <input type="number" class="param-value" value="${val}" min="0" step="0.1" style="width: 80px;"> 秒
+                    `;
+                } else {
+                    const min = (currentConfig.type === 'random' && currentConfig.min !== undefined) ? currentConfig.min : 2;
+                    const max = (currentConfig.type === 'random' && currentConfig.max !== undefined) ? currentConfig.max : 10;
+                    container.innerHTML = `
+                        <input type="number" class="param-min" value="${min}" min="0" step="0.1" style="width: 60px;"> - 
+                        <input type="number" class="param-max" value="${max}" min="0" step="0.1" style="width: 60px;"> 秒
+                    `;
+                }
+            }
+
+            function saveActionConfigs() {
+                const rows = listContainer.querySelectorAll('.config-row');
+                const newConfigs = {};
+                rows.forEach(row => {
+                    const action = row.dataset.action;
+                    const type = row.querySelector('select').value;
+                    
+                    if (type === 'fixed') {
+                        const val = parseFloat(row.querySelector('.param-value').value) || 0;
+                        newConfigs[action] = { type: 'fixed', value: val };
+                    } else {
+                        const min = parseFloat(row.querySelector('.param-min').value) || 0;
+                        const max = parseFloat(row.querySelector('.param-max').value) || 0;
+                        newConfigs[action] = { type: 'random', min, max };
+                    }
+                });
+                // Keep existing configs that were not in the list (unlikely but safe)
+                actionConfigs = { ...actionConfigs, ...newConfigs };
+                updateInfo('动作时间配置已更新');
+            }
+        }
+

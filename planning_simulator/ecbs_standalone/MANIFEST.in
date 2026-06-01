@@ -1,0 +1,8 @@
+include README.md
+include LICENSE
+include CMakeLists.txt
+recursive-include include *.hpp
+recursive-include src *.cpp
+recursive-include bindings *.cpp
+recursive-include tests *.py
+

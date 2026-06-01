@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AGV仿真器</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+    <style>
+        .stats-section {
+            margin-bottom: 16px;
+        }
+        .stats-section h4 {
+            margin: 0 0 8px;
+            font-size: 16px;
+            border-left: 4px solid #4A90E2;
+            padding-left: 8px;
+        }
+        .stats-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 14px;
+        }
+        .stats-table th {
+            text-align: right;
+            color: #666;
+            padding: 6px 8px;
+            background: #f8f9fb;
+            border: 1px solid #e3e6ef;
+            width: 20%;
+        }
+        .stats-table td {
+            padding: 6px 8px;
+            border: 1px solid #e3e6ef;
+            background: #fff;
+            font-weight: 600;
+            width: 30%;
+        }
+        .stats-table tr:nth-child(even) td,
+        .stats-table tr:nth-child(even) th {
+            background: #fdfdfd;
+        }
+    </style>
+</head>
+<body>
+    <div id="leftDrawer" class="drawer drawer-left">
+        <div id="toolbar" class="drawer-content">
+            <div class="toolbar-section">
+                <h3>🗺️ 地图控制</h3>
+                <label>选择地图：</label>
+                <select id="mapSelect">
+                    <option value="11">11层 (z=0)</option>
+                    <option value="12">12层 (z=1)</option>
+                    <option value="13">13层 (z=2)</option>
+                </select>
+            </div>
+
+            <div class="toolbar-section">
+                <h3>📁 场景管理</h3>
+                <div class="button-row">
+                    <button type="button" id="createSceneBtn">新建场景</button>
+                    <button type="button" id="loadSceneBtn">加载场景</button>
+                </div>
+                <div class="button-row">
+                    <button type="button" id="saveSceneBtn" class="btn-save">保存场景</button>
+                    <button type="button" id="exitSceneBtn" class="secondary">退出场景</button>
+                </div>
+                <div class="button-row">
+                    <button type="button" id="statsBtn" class="secondary">统计数据</button>
+                </div>
+                <div id="currentSceneDisplay" class="scene-indicator">未开启场景</div>
+            </div>
+
+            <div class="toolbar-section">
+                <h3>🎮 仿真控制</h3>
+                <div class="button-row">
+                    <button id="startSimBtn">开始仿真</button>
+                    <button id="pauseSimBtn" disabled>暂停</button>
+                    <button id="stopSimBtn" disabled>停止仿真</button>
+                </div>
+                <div class="sim-controls" style="margin-top: 10px;">
+                    <label>倍速: <span id="simSpeedVal">1.0</span>x</label>
+                    <input type="range" id="simSpeed" min="0.1" max="20" step="0.1" value="1">
+                </div>
+            </div>
+
+            <div class="toolbar-section">
+                <h3>🛠️ 工具</h3>
+                <div class="button-row">
+                    <button id="measureBtn">测量工具</button>
+                </div>
+            </div>
+
+            <div class="toolbar-section">
+                <h3>🛣️ 路径管理</h3>
+                <div class="button-row">
+                    <button id="pathBtn">路径绘制</button>
+                    <button id="editBtn">编辑模式</button>
+                    <button id="clearBtn" class="danger">清除</button>
+                </div>
+                <div class="inline-controls">
+                    <div id="directionControl" class="inline-control" style="display: none;">
+                        <label>绘制方向</label>
+                        <select id="drawDirectionSelect">
+                            <option value="bidirectional">双向 ⇄</option>
+                            <option value="unidirectional">单向 →</option>
+                        </select>
+                    </div>
+                    <div id="editControl" class="inline-control" style="display: none;">
+                        <label>编辑操作</label>
+                        <select id="editOperationSelect">
+                            <option value="move">移动 Vertex</option>
+                            <option value="insert">插入 Vertex</option>
+                            <option value="delete">删除 Vertex</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <div class="toolbar-section">
+                <h3>🤖 AGV控制</h3>
+                <div class="button-row">
+                    <button id="createAgvBtn">创建AGV</button>
+                    <button id="moveAgvBtn">移动AGV</button>
+                </div>
+            </div>
+
+            <div class="toolbar-section">
+                <h3>⚙️ 设置</h3>
+                <label class="snap-toggle">
+                    <input type="checkbox" id="snapToVertex" checked>
+                    自动吸附 (范围: <span id="snapRadiusValue">20</span>px)
+                </label>
+                <input type="range" id="snapRadius" min="5" max="50" value="20">
+                <label class="snap-toggle" style="margin-top: 10px;">
+                    <input type="checkbox" id="showGridCheckbox">
+                    显示网格
+                </label>
+                <div style="margin-top: 5px;">
+                    <label>网格大小 (米): <span id="gridSizeValue">1.0</span></label>
+                    <input type="range" id="gridSizeSlider" min="0.1" max="10" step="0.1" value="1.0">
+                </div>
+                <button id="actionConfigBtn" class="secondary" style="margin-top: 10px; width: 100%;">动作时间配置</button>
+                <button id="batteryConfigBtn" class="secondary" style="margin-top: 10px; width: 100%;">电耗配置</button>
+            </div>
+
+            <div style="font-size: 11px; color: #666; margin-top: 10px;">
+                <kbd>H</kbd> 帮助 | <kbd>ESC</kbd> 取消 | <kbd>Del</kbd> 删除
+            </div>
+        </div>
+        <div class="drawer-handle" aria-label="展开工具栏">工具</div>
+    </div>
+
+    <div id="coordinateDisplay"></div>
+    <div id="hoverTooltip"></div>
+    <div id="simTimeDisplay" class="sim-time-display">00:00</div>
+    
+    <div id="propertyPanel">
+        <h3 id="propertyTitle">属性编辑</h3>
+        <div id="propertyContent"></div>
+    </div>
+
+    <div id="infoPanel">
+        <div id="infoContent">就绪</div>
+    </div>
+
+    <div id="rightDrawer" class="drawer drawer-right">
+        <div class="drawer-handle" aria-label="展开数据">数据</div>
+        <div class="drawer-content">
+            <div class="drawer-tabs">
+                <button type="button" class="drawer-tab active" data-tab="agv">AGV 列表</button>
+                <button type="button" class="drawer-tab" data-tab="task">任务列表</button>
+                <button type="button" class="drawer-tab" data-tab="log">日志</button>
+            </div>
+            <div class="drawer-body">
+                <div id="agvList" class="drawer-panel">暂无AGV</div>
+                <div id="taskList" class="drawer-panel hidden">
+                    <div class="task-actions">
+                        <span id="taskCountSummary" class="task-count-summary">任务 0 / 已完成 0</span>
+                        <div class="task-actions-btns">
+                            <button type="button" id="createTaskBtn" class="btn-small primary">新建任务</button>
+                            <button type="button" id="generateTaskBtn" class="btn-small secondary">随机生成</button>
+                        </div>
+                    </div>
+                    <div id="taskListContent" class="task-list-container">暂无任务</div>
+                </div>
+                <div id="logList" class="drawer-panel hidden" style="height: 100%; display: flex; flex-direction: column;">
+                    <div id="logListContent" style="flex: 1; overflow-y: auto; padding: 5px; background: #f9f9f9;">暂无日志</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="container">
+        <canvas id="mapCanvas"></canvas>
+    </div>
+
+    <!-- 保存路径对话框 -->
+    <div id="savePathModal" class="modal">
+        <div class="modal-content">
+            <h3>保存路径</h3>
+            <label>路径名称：</label>
+            <input type="text" id="pathNameInput" placeholder="输入路径名称" />
+            
+            <label>默认方向：</label>
+            <select id="pathDefaultDirection">
+                <option value="bidirectional">双向</option>
+                <option value="unidirectional">单向</option>
+            </select>
+            
+            <div style="margin-top: 10px; font-size: 12px; color: #666;">
+                注意：此设置将应用到所有未单独设置方向的边
+            </div>
+            
+            <div class="modal-buttons">
+                <button class="btn-save" onclick="confirmSavePath()">保存</button>
+                <button class="btn-cancel" onclick="closeSavePathModal()">取消</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 创建AGV对话框 -->
+    <div id="createAgvModal" class="modal">
+        <div class="modal-content">
+            <h3>创建AGV</h3>
+            <label>AGV名称：</label>
+            <input type="text" id="agvNameInput" placeholder="输入AGV名称" />
+            
+            <label>初始位置 X：</label>
+            <input type="number" id="agvPosX" value="0" step="0.1" />
+            
+            <label>初始位置 Y：</label>
+            <input type="number" id="agvPosY" value="0" step="0.1" />
+
+            <label>车体长度 (m)：</label>
+            <input type="number" id="agvLength" value="0.7" step="0.05" min="0.2" />
+
+            <label>车体宽度 (m)：</label>
+            <input type="number" id="agvWidth" value="0.5" step="0.05" min="0.2" />
+            
+            <label>最大速度 (m/s)：</label>
+            <input type="number" id="agvMaxSpeed" value="1.0" step="0.1" min="0.1" />
+            <div style="font-size: 11px; color: #666; margin-top: 2px;">实际速度为车辆与路径限速的较小值</div>
+            
+            <label>楼层：</label>
+            <select id="agvFloor">
+                <option value="0">11层 (z=0)</option>
+                <option value="1">12层 (z=1)</option>
+                <option value="2">13层 (z=2)</option>
+            </select>
+            
+            <div class="modal-buttons">
+                <button class="btn-save" onclick="confirmCreateAgv()">创建</button>
+                <button class="btn-cancel" onclick="closeCreateAgvModal()">取消</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 帮助面板 -->
+    <div id="helpPanel">
+        <h3>快捷键帮助</h3>
+        <ul>
+            <li><kbd>H</kbd> - 显示/隐藏帮助</li>
+            <li><kbd>ESC</kbd> - 取消当前操作</li>
+            <li><kbd>Del</kbd> / <kbd>Backspace</kbd> - 删除选中元素</li>
+            <li><kbd>左键单击</kbd> - 添加路径点</li>
+            <li><kbd>右键单击</kbd> - 完成路径绘制</li>
+            <li><kbd>双击</kbd> - 编辑Vertex/Edge属性</li>
+            <li><kbd>Ctrl+S</kbd> - 保存路径</li>
+            <li><kbd>Ctrl+Z</kbd> - 撤销最后一个点</li>
+        </ul>
+        <button onclick="closeHelpPanel()" style="width: 100%; margin-top: 15px; padding: 8px; border: none; background: #007bff; color: white; border-radius: 4px; cursor: pointer;">关闭</button>
+    </div>
+
+    <!-- 创建任务对话框 -->
+    <div id="createTaskModal" class="modal">
+        <div class="modal-content">
+            <h3>创建任务</h3>
+            <label>任务名称</label>
+            <input type="text" id="taskNameInput" placeholder="输入任务名称" />
+
+            <label>起点 Vertex</label>
+            <div class="task-vertex-row">
+                <input type="text" id="taskStartVertex" readonly placeholder="点击选择" />
+                <button type="button" class="btn-small secondary" id="selectStartVertexBtn">选择</button>
+            </div>
+
+            <label>终点 Vertex <span id="taskEndVerticesCount" style="font-size: 12px; color: #666;">(0个终点)</span></label>
+            <div id="taskEndVerticesContainer">
+                <!-- 默认无终点，点击"添加终点"后才会显示 -->
+            </div>
+            <div style="margin-top: 4px;">
+                <button type="button" class="btn-small secondary" id="addEndVertexBtn" style="padding: 4px 8px;">+ 添加终点</button>
+            </div>
+
+            <label>优先级</label>
+            <select id="taskPriorityInput">
+                <option value="low">低</option>
+                <option value="medium" selected>中</option>
+                <option value="high">高</option>
+            </select>
+
+            <label>开始时间 (分:秒)</label>
+            <input type="text" id="taskStartTimeInput" placeholder="例如: 05:30" pattern="[0-9]{1,3}:[0-5][0-9]" />
+            <div style="font-size: 11px; color: #666; margin-top: 2px;">相对于仿真开始的偏移时间</div>
+
+            <label>截止时间 (分:秒)</label>
+            <input type="text" id="taskDeadlineInput" placeholder="例如: 10:45" pattern="[0-9]{1,3}:[0-5][0-9]" />
+            <div style="font-size: 11px; color: #666; margin-top: 2px;">相对于仿真开始的偏移时间</div>
+
+            <div class="modal-buttons">
+                <button type="button" class="btn-save" id="confirmCreateTaskBtn">创建</button>
+                <button type="button" class="btn-cancel" onclick="closeTaskModal()">取消</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 创建场景对话框 -->
+    <div id="createSceneModal" class="modal">
+        <div class="modal-content">
+            <h3>新建场景</h3>
+            <label>场景名称</label>
+            <input type="text" id="sceneNameInput" placeholder="输入场景名称" />
+            <div class="modal-buttons">
+                <button type="button" class="btn-save" id="confirmCreateSceneBtn">创建</button>
+                <button type="button" class="btn-cancel" onclick="closeSceneModal('createSceneModal')">取消</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 加载场景对话框 -->
+    <div id="loadSceneModal" class="modal">
+        <div class="modal-content">
+            <h3>加载场景</h3>
+            <label>选择场景</label>
+            <select id="sceneSelect"></select>
+            <div class="modal-buttons">
+                <button type="button" class="btn-save" id="confirmLoadSceneBtn">加载</button>
+                <button type="button" class="btn-cancel" onclick="closeSceneModal('loadSceneModal')">取消</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 随机生成任务对话框 -->
+    <div id="generateTaskModal" class="modal">
+        <div class="modal-content">
+            <h3>随机生成任务</h3>
+            <label>任务数量</label>
+            <input type="number" id="generateTaskCount" min="1" max="100" value="5" />
+            <div style="font-size: 11px; color: #666; margin-top: 2px;">生成的任务数量 (1-100)</div>
+
+            <label>时间范围 (分钟)</label>
+            <input type="number" id="generateTaskDuration" min="0.1" max="1440" step="0.1" value="10" />
+            <div style="font-size: 11px; color: #666; margin-top: 2px;">任务开始时间将随机分布在此时间范围内</div>
+
+            <label>优先级分布</label>
+            <div style="display: flex; gap: 10px; align-items: center; margin-top: 5px;">
+                <div style="flex: 1;">
+                    <label style="font-size: 12px;">低优先级</label>
+                    <input type="number" id="generateTaskPriorityLow" min="0" max="100" value="33" style="width: 100%;" />
+                </div>
+                <div style="flex: 1;">
+                    <label style="font-size: 12px;">中优先级</label>
+                    <input type="number" id="generateTaskPriorityMedium" min="0" max="100" value="34" style="width: 100%;" />
+                </div>
+                <div style="flex: 1;">
+                    <label style="font-size: 12px;">高优先级</label>
+                    <input type="number" id="generateTaskPriorityHigh" min="0" max="100" value="33" style="width: 100%;" />
+                </div>
+            </div>
+            <div style="font-size: 11px; color: #666; margin-top: 2px;">优先级分布百分比（总和应为100%）</div>
+
+            <label>截止时间设置</label>
+            <div style="display: flex; gap: 10px; align-items: center; margin-top: 5px;">
+                <div style="flex: 1;">
+                    <label style="font-size: 12px;">最小时间 (分钟)</label>
+                    <input type="number" id="generateTaskDeadlineMin" min="0" max="1440" step="0.1" value="3" style="width: 100%;" />
+                </div>
+                <div style="flex: 1;">
+                    <label style="font-size: 12px;">最大时间 (分钟)</label>
+                    <input type="number" id="generateTaskDeadlineMax" min="0" max="1440" step="0.1" value="5" style="width: 100%;" />
+                </div>
+            </div>
+            <div style="font-size: 11px; color: #666; margin-top: 2px;">截止时间将随机设置在开始时间后的此时间范围内（设置为0表示不设置截止时间）</div>
+
+            <label style="margin-top:10px;">随机终点数量</label>
+            <div style="display: flex; gap: 10px; align-items: center; margin-top: 5px;">
+                <div style="flex: 1;">
+                    <label style="font-size: 12px;">最少终点数</label>
+                    <input type="number" id="generateTaskEndMin" min="0" max="5" step="1" value="1" style="width: 100%;" />
+                </div>
+                <div style="flex: 1;">
+                    <label style="font-size: 12px;">最多终点数</label>
+                    <input type="number" id="generateTaskEndMax" min="0" max="5" step="1" value="1" style="width: 100%;" />
+                </div>
+            </div>
+            <div style="font-size: 11px; color: #666; margin-top: 2px;">每个任务的终点数量将随机落在此范围内（0-5个，允许0个终点）</div>
+
+            <div class="modal-buttons">
+                <button type="button" class="btn-save" id="confirmGenerateTaskBtn">生成</button>
+                <button type="button" class="btn-cancel" onclick="closeGenerateTaskModal()">取消</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 动作时间配置对话框 -->
+    <div id="actionConfigModal" class="modal">
+        <div class="modal-content" style="max-width: 600px;">
+            <h3>动作时间配置</h3>
+            <div class="config-header" style="display: flex; font-weight: bold; padding: 5px; border-bottom: 1px solid #eee; margin-bottom: 10px;">
+                <div style="flex: 1;">动作类型</div>
+                <div style="flex: 1;">耗时类型</div>
+                <div style="flex: 2;">参数 (秒)</div>
+            </div>
+            <div id="actionConfigList" style="max-height: 400px; overflow-y: auto; padding: 5px;">
+                <!-- 动态生成配置项 -->
+            </div>
+            <div class="modal-buttons">
+                <button type="button" class="btn-save" id="confirmActionConfigBtn">保存配置</button>
+                <button type="button" class="btn-cancel" onclick="document.getElementById('actionConfigModal').style.display='none'">取消</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 电耗配置对话框 -->
+    <div id="batteryConfigModal" class="modal">
+        <div class="modal-content" style="max-width: 500px;">
+            <h3>电耗配置</h3>
+            <label>每秒充电率 (%/秒)</label>
+            <input type="number" id="chargeRateInput" min="0" step="0.1" value="1.0" />
+            <div style="font-size: 11px; color: #666; margin-top: 2px;">在充电站时每秒增加的电池百分比</div>
+
+            <label style="margin-top: 15px;">空闲每秒耗电率 (%/秒)</label>
+            <input type="number" id="idleConsumptionInput" min="0" step="0.01" value="0.1" />
+            <div style="font-size: 11px; color: #666; margin-top: 2px;">AGV空闲时每秒消耗的电池百分比</div>
+
+            <label style="margin-top: 15px;">工作中每秒耗电率 (%/秒)</label>
+            <input type="number" id="workingConsumptionInput" min="0" step="0.01" value="0.5" />
+            <div style="font-size: 11px; color: #666; margin-top: 2px;">AGV工作时每秒消耗的电池百分比</div>
+
+            <div class="modal-buttons">
+                <button type="button" class="btn-save" id="confirmBatteryConfigBtn">保存配置</button>
+                <button type="button" class="btn-cancel" onclick="document.getElementById('batteryConfigModal').style.display='none'">取消</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 统计对话框 -->
+    <div id="statsModal" class="modal">
+        <div class="modal-content">
+            <h3>仿真统计</h3>
+            <div id="statsContent" style="padding: 10px;">
+                加载中...
+            </div>
+            <div class="modal-buttons">
+                <button class="btn-cancel" onclick="document.getElementById('statsModal').style.display='none'">关闭</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 引入外部JS文件 -->
+    <script src="/static/js/app-full.js"></script>
+    <script>
+        // 页面加载完成后初始化
+    </script>
+</body>
+</html>

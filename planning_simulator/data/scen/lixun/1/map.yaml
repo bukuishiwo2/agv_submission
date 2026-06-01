@@ -1,0 +1,10 @@
+create_time: 1761640873
+creator: WTHT08E3540U30043
+free_thresh: 0.196
+image: map.png
+map_type: v2
+modify_time: 1761792437
+negate: 0
+occupied_thresh: 0.65
+origin: [-123.84792, -30.877676, 0.0]
+resolution: 0.02
